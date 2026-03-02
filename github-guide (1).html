@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git & GitHub Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #7c6af7;
+    --accent2: #f7a26a;
+    --accent3: #6af7c8;
+    --text: #e8e8f0;
+    --muted: #7a7a90;
+    --code-bg: #0d0d14;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; line-height: 1.6; }
+
+  /* Hero */
+  .hero {
+    text-align: center; padding: 80px 20px 60px;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, #2a1f6640 0%, transparent 70%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 { font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; letter-spacing: -2px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); margin-top: 12px; font-size: 1.1rem; }
+  .badges { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .badge { background: var(--card); border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+
+  /* Layout */
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  /* Section Headers */
+  .section-title {
+    font-size: 0.72rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 3px;
+    margin: 50px 0 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Concept Box */
+  .concept-box {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid #7c6af730;
+    border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 20px 24px; margin-bottom: 30px;
+  }
+  .concept-box h3 { color: var(--accent); font-size: 0.9rem; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; }
+  .concept-box p, .concept-box li { color: #b0b0c8; font-size: 0.92rem; }
+  .concept-box ul { padding-left: 18px; margin-top: 8px; }
+  .concept-box li { margin-bottom: 5px; }
+
+  /* Step Cards */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .step:hover { border-color: var(--accent); transform: translateX(4px); }
+  .step-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px; cursor: pointer;
+    background: var(--surface);
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .step-num.purple { background: #7c6af720; color: var(--accent); border: 1px solid #7c6af740; }
+  .step-num.orange { background: #f7a26a20; color: var(--accent2); border: 1px solid #f7a26a40; }
+  .step-num.green { background: #6af7c820; color: var(--accent3); border: 1px solid #6af7c840; }
+  .step-title { font-weight: 700; font-size: 1rem; flex: 1; }
+  .step-arrow { color: var(--muted); font-size: 1.2rem; transition: transform 0.3s; }
+  .step.open .step-arrow { transform: rotate(90deg); }
+  .step-body { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; }
+  .step.open .step-body { max-height: 1000px; padding: 16px 20px 20px; }
+
+  /* Code blocks */
+  .cmd-block { margin: 10px 0; }
+  .cmd-label { font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+    overflow-x: auto; position: relative;
+  }
+  pre .comment { color: #4a4a60; }
+  pre .cmd { color: #6af7c8; }
+  pre .flag { color: #f7a26a; }
+  pre .str { color: #f7d66a; }
+  .note { background: #f7a26a12; border: 1px solid #f7a26a30; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 0.85rem; color: #f7a26a; }
+  .note span { font-weight: 700; }
+  p.desc { color: #9090aa; font-size: 0.9rem; margin-bottom: 12px; }
+
+  /* Visual diagram */
+  .diagram {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+    color: var(--muted); line-height: 2;
+  }
+  .diagram .node { display: inline-block; background: var(--card); border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; color: var(--text); margin: 2px; }
+  .diagram .node.accent { border-color: var(--accent); color: var(--accent); }
+  .diagram .node.green { border-color: var(--accent3); color: var(--accent3); }
+  .diagram .node.orange { border-color: var(--accent2); color: var(--accent2); }
+  .arrow-line { color: #3a3a50; }
+
+  /* Summary table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  th { background: var(--surface); color: var(--accent); font-family: 'JetBrains Mono', monospace; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.78rem; text-transform: uppercase; }
+  td { padding: 9px 14px; border-bottom: 1px solid #1a1a25; color: #b0b0c8; vertical-align: top; }
+  td:first-child { font-family: 'JetBrains Mono', monospace; color: var(--accent3); }
+  tr:hover td { background: #ffffff05; }
+
+  footer { text-align: center; padding: 40px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 60px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Git & <span>GitHub</span> Guide</h1>
+  <p>From zero to pushed — complete workflow with branches & features</p>
+  <div class="badges">
+    <span class="badge">git init</span>
+    <span class="badge">git push</span>
+    <span class="badge">git branch</span>
+    <span class="badge">pull request</span>
+    <span class="badge">merge</span>
+    <span class="badge">rebase</span>
+    <span class="badge">stash</span>
+    <span class="badge">revert</span>
+    <span class="badge">.gitignore</span>
+    <span class="badge">conflicts</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- CONCEPT SECTION -->
+  <div class="section-title">Core Concepts</div>
+
+  <div class="concept-box">
+    <h3>🧠 What is Git vs GitHub?</h3>
+    <ul>
+      <li><strong>Git</strong> = A tool installed on your computer that tracks changes in your code (version control).</li>
+      <li><strong>GitHub</strong> = A website that stores your Git repos online so you can share & collaborate.</li>
+      <li><strong>Repository (Repo)</strong> = A folder tracked by Git. It remembers every change you ever make.</li>
+      <li><strong>Commit</strong> = A snapshot of your code at a point in time. Like saving a game checkpoint.</li>
+      <li><strong>Branch</strong> = A parallel version of your code. Work on features without breaking main code.</li>
+      <li><strong>Push</strong> = Upload your local commits to GitHub.</li>
+      <li><strong>Merge</strong> = Combine a branch's changes back into the main branch.</li>
+    </ul>
+  </div>
+
+  <div class="diagram">
+    <div><span class="node orange">Working Directory</span> <span class="arrow-line">──git add──▶</span> <span class="node">Staging Area</span> <span class="arrow-line">──git commit──▶</span> <span class="node accent">Local Repo</span> <span class="arrow-line">──git push──▶</span> <span class="node green">GitHub</span></div>
+    <div style="margin-top:8px; font-size:0.75rem;">You edit files → Stage changes → Save snapshot → Upload to cloud</div>
+  </div>
+
+  <!-- PART 1: SETUP -->
+  <div class="section-title">Part 1 — Initial Setup (Do Once)</div>
+  <div class="steps">
+
+    <div class="step open" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num purple">01</div>
+        <div class="step-title">Install Git on your computer</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Download and install Git from the official site.</p>
+        <div class="cmd-block">
+          <div class="cmd-label">Windows</div>
+          <pre>Download from: <span class="str">https://git-scm.com/download/win</span>
+Run the installer → keep all defaults → Finish</pre>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-label">Mac</div>
+          <pre><span class="cmd">brew install git</span>   <span class="comment"># if you have Homebrew</span>
+<span class="comment"># OR: xcode-select --install</span></pre>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-label">Verify installation</div>
+          <pre><span class="cmd">git --version</span>
+<span class="comment"># Should print: git version 2.x.x</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num purple">02</div>
+        <div class="step-title">Configure your identity in Git</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Git needs to know who you are — this info goes into every commit.</p>
+        <div class="cmd-block">
+          <pre><span class="cmd">git config <span class="flag">--global</span> user.name <span class="str">"Your Name"</span>
+git config <span class="flag">--global</span> user.email <span class="str">"<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="770e180237120f161a071b125914181a">[email&#160;protected]</a>"</span></span>
+<span class="comment"># Use the SAME email as your GitHub account</span></pre>
+        </div>
+        <div class="note"><span>💡 Tip:</span> These settings apply to all repos on your machine. You can verify with: <code>git config --list</code></div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num purple">03</div>
+        <div class="step-title">Create a GitHub account & new repo</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Sign up at github.com, then create a new repository online.</p>
+        <pre>1. Go to <span class="str">https://github.com</span> → Sign up (free)
+2. Click <span class="str">"New"</span> (green button, top left)
+3. Enter repo name: e.g. <span class="str">my-project</span>
+4. Choose: Public or Private
+5. ❌ Do NOT check "Add README" (we'll do it locally)
+6. Click <span class="str">"Create repository"</span>
+7. Copy the repo URL shown — e.g:
+   <span class="str">https://github.com/yourname/my-project.git</span></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PART 2: LOCAL PROJECT -->
+  <div class="section-title">Part 2 — Create Project Locally & Connect</div>
+  <div class="steps">
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">04</div>
+        <div class="step-title">Create your project folder</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Open Terminal (Mac/Linux) or Git Bash (Windows) and create your project.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Navigate to where you want your project</span>
+<span class="cmd">cd</span> Desktop
+
+<span class="comment"># Create a new folder</span>
+<span class="cmd">mkdir</span> my-project
+
+<span class="comment"># Go into it</span>
+<span class="cmd">cd</span> my-project
+
+<span class="comment"># Create some files</span>
+<span class="cmd">echo</span> <span class="str">"# My Project"</span> > README.md
+<span class="cmd">echo</span> <span class="str">"console.log('hello')"</span> > index.js</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">05</div>
+        <div class="step-title">Initialize Git & make first commit</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Turn your folder into a Git repository and save the first snapshot.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Initialize git in this folder</span>
+<span class="cmd">git init</span>
+<span class="comment"># → Creates a hidden .git folder</span>
+
+<span class="comment"># See status (what files are untracked)</span>
+<span class="cmd">git status</span>
+
+<span class="comment"># Stage ALL files for commit</span>
+<span class="cmd">git add .</span>
+<span class="comment"># The dot means "everything in current folder"</span>
+
+<span class="comment"># Create a commit (snapshot)</span>
+<span class="cmd">git commit <span class="flag">-m</span> <span class="str">"Initial commit"</span></span>
+<span class="comment"># -m is for the message describing this snapshot</span></pre>
+        </div>
+        <div class="note"><span>💡 Logic:</span> git add = "I want to include this file in the next snapshot". git commit = "Take the snapshot now".</div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">06</div>
+        <div class="step-title">Connect local repo to GitHub & push</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Link your local repo to the GitHub repo you created, then upload.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Rename default branch to "main"</span>
+<span class="cmd">git branch <span class="flag">-M</span> main</span>
+
+<span class="comment"># Connect to GitHub (paste YOUR repo URL)</span>
+<span class="cmd">git remote add origin <span class="str">https://github.com/yourname/my-project.git</span></span>
+
+<span class="comment"># Push your code to GitHub!</span>
+<span class="cmd">git push <span class="flag">-u</span> origin main</span>
+<span class="comment"># -u sets "origin main" as default, so next time</span>
+<span class="comment"># you can just type: git push</span></pre>
+        </div>
+        <div class="note"><span>🔑 Auth:</span> GitHub may ask you to log in. Use a Personal Access Token (Settings → Developer Settings → PAT) as password.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PART 3: BRANCHES -->
+  <div class="section-title">Part 3 — Branches & Feature Development</div>
+
+  <div class="concept-box">
+    <h3>🌿 Branch Concept</h3>
+    <p>Think of branches like parallel universes of your code. The <strong>main</strong> branch is your stable, working code. When you add a new feature, you create a branch, work there safely, and then merge it back when done.</p>
+    <ul style="margin-top: 8px;">
+      <li><strong>main</strong> → Always working, production-ready code</li>
+      <li><strong>feature/login</strong> → Working on login page (doesn't affect main)</li>
+      <li><strong>bugfix/navbar</strong> → Fixing a bug (isolated work)</li>
+    </ul>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">07</div>
+        <div class="step-title">Create a new branch for a feature</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Example: Adding a "dark mode" feature to your project.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># See current branches</span>
+<span class="cmd">git branch</span>
+<span class="comment"># → * main  (the * shows which you're on)</span>
+
+<span class="comment"># Create a new branch AND switch to it</span>
+<span class="cmd">git checkout <span class="flag">-b</span> feature/dark-mode</span>
+<span class="comment"># OR the newer syntax:</span>
+<span class="cmd">git switch <span class="flag">-c</span> feature/dark-mode</span>
+
+<span class="comment"># Confirm you're on the new branch</span>
+<span class="cmd">git branch</span>
+<span class="comment"># → * feature/dark-mode</span>
+<span class="comment">#     main</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">08</div>
+        <div class="step-title">Implement the feature & commit</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Make changes on this branch. It won't affect main at all.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Edit your file — add dark mode CSS</span>
+<span class="cmd">echo</span> <span class="str">"body { background: #000; color: #fff; }"</span> > styles.css
+
+<span class="comment"># Stage and commit the new feature</span>
+<span class="cmd">git add .</span>
+<span class="cmd">git commit <span class="flag">-m</span> <span class="str">"Add dark mode styles"</span></span>
+
+<span class="comment"># Push this branch to GitHub</span>
+<span class="cmd">git push <span class="flag">-u</span> origin feature/dark-mode</span></pre>
+        </div>
+        <div class="note"><span>✅ Safe:</span> Switch back to main anytime with <code>git checkout main</code> — your dark mode changes won't be there until you merge!</div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">09</div>
+        <div class="step-title">Merge feature into main (2 ways)</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">After testing your feature, bring it into the main branch.</p>
+        <div class="cmd-block">
+          <div class="cmd-label">Way 1 — Via GitHub (Recommended for teams)</div>
+          <pre>1. Go to your repo on GitHub
+2. You'll see: <span class="str">"feature/dark-mode had recent pushes"</span>
+3. Click <span class="str">"Compare & pull request"</span>
+4. Add a description → Click <span class="str">"Create pull request"</span>
+5. Review → Click <span class="str">"Merge pull request"</span>
+6. Branch is merged into main ✅</pre>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-label">Way 2 — Via Terminal</div>
+          <pre><span class="comment"># Switch back to main</span>
+<span class="cmd">git checkout main</span>
+
+<span class="comment"># Merge the feature branch</span>
+<span class="cmd">git merge feature/dark-mode</span>
+
+<span class="comment"># Push updated main to GitHub</span>
+<span class="cmd">git push</span>
+
+<span class="comment"># (Optional) Delete the feature branch after merge</span>
+<span class="cmd">git branch <span class="flag">-d</span> feature/dark-mode</span></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- PART 4: .GITIGNORE -->
+  <div class="section-title">Part 4 — .gitignore (Must Know)</div>
+
+  <div class="concept-box">
+    <h3>🚫 What is .gitignore?</h3>
+    <p>A file that tells Git: <strong>"Never track these files."</strong> You NEVER want to push node_modules, secret API keys, build folders, or OS junk to GitHub. Create a <code>.gitignore</code> file in your project root.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num purple">10</div>
+        <div class="step-title">Create & use .gitignore</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Create a file called <code>.gitignore</code> in your project root with these contents:</p>
+        <div class="cmd-block">
+          <div class="cmd-label">.gitignore file contents</div>
+          <pre><span class="comment"># Dependencies</span>
+node_modules/
+vendor/
+
+<span class="comment"># Build output</span>
+dist/
+build/
+.next/
+
+<span class="comment"># Environment variables (NEVER push these!)</span>
+.env
+.env.local
+.env.production
+
+<span class="comment"># OS files</span>
+.DS_Store        <span class="comment"># Mac</span>
+Thumbs.db        <span class="comment"># Windows</span>
+
+<span class="comment"># Editor config</span>
+.vscode/
+.idea/
+
+<span class="comment"># Logs</span>
+*.log
+npm-debug.log*</pre>
+        </div>
+        <div class="note"><span>⚡ Shortcut:</span> Visit <strong>gitignore.io</strong> — type your tech stack (e.g. "Node React") and it auto-generates the perfect .gitignore for you.</div>
+        <div class="cmd-block">
+          <div class="cmd-label">If you already committed a file you want to ignore</div>
+          <pre><span class="comment"># Remove from git tracking but keep the file locally</span>
+<span class="cmd">git rm <span class="flag">--cached</span> .env</span>
+<span class="cmd">git commit <span class="flag">-m</span> <span class="str">"Stop tracking .env"</span></span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 5: UNDOING MISTAKES -->
+  <div class="section-title">Part 5 — Undoing Mistakes (Life-Saver)</div>
+
+  <div class="concept-box">
+    <h3>⏪ The 3 Ways to Undo in Git</h3>
+    <ul>
+      <li><strong>git restore</strong> → Undo changes in your working files (before staging)</li>
+      <li><strong>git reset</strong> → Unstage files OR move back to an older commit</li>
+      <li><strong>git revert</strong> → Create a NEW commit that undoes a past commit (safe for shared repos)</li>
+    </ul>
+    <p style="margin-top:8px; color:#e87070;">⚠️ Never use <code>git reset --hard</code> on commits that are already pushed to a shared repo — use <code>git revert</code> instead.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">11</div>
+        <div class="step-title">Undo uncommitted changes</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="cmd-block">
+          <pre><span class="comment"># Discard changes in a specific file (go back to last commit)</span>
+<span class="cmd">git restore index.js</span>
+
+<span class="comment"># Discard ALL uncommitted changes in entire project</span>
+<span class="cmd">git restore .</span>
+
+<span class="comment"># Unstage a file (remove from "staging area" but keep your edits)</span>
+<span class="cmd">git restore <span class="flag">--staged</span> index.js</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">12</div>
+        <div class="step-title">Undo the last commit (not yet pushed)</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="cmd-block">
+          <pre><span class="comment"># Undo last commit but keep your file changes</span>
+<span class="cmd">git reset <span class="flag">--soft</span> HEAD~1</span>
+<span class="comment"># HEAD~1 means "go back 1 commit"</span>
+<span class="comment"># Your code changes are still there, just uncommitted</span>
+
+<span class="comment"># Undo last commit AND discard the code changes (destructive!)</span>
+<span class="cmd">git reset <span class="flag">--hard</span> HEAD~1</span></pre>
+        </div>
+        <div class="note"><span>💡 Fix last commit message:</span> <code>git commit --amend -m "Better message"</code> — only before pushing!</div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">13</div>
+        <div class="step-title">Revert a pushed commit (safe)</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">When the commit is already on GitHub and others may have pulled it — use revert, not reset.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Find the commit hash to undo</span>
+<span class="cmd">git log <span class="flag">--oneline</span></span>
+<span class="comment"># → a3f92bc Add dark mode</span>
+<span class="comment"># → 7d1e3aa Initial commit</span>
+
+<span class="comment"># Revert it (creates a new "undo" commit)</span>
+<span class="cmd">git revert a3f92bc</span>
+
+<span class="comment"># Push the revert to GitHub</span>
+<span class="cmd">git push</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 6: MERGE CONFLICTS -->
+  <div class="section-title">Part 6 — Merge Conflicts (Every Dev Faces This)</div>
+
+  <div class="concept-box">
+    <h3>⚔️ What is a Merge Conflict?</h3>
+    <p>When two people (or two branches) edit the <strong>same line</strong> of the same file, Git doesn't know which version to keep. It marks the conflict and asks YOU to decide. This is normal — don't panic.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">14</div>
+        <div class="step-title">How to resolve a merge conflict</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Git marks conflicted files with special markers. Open the file and you'll see:</p>
+        <div class="cmd-block">
+          <div class="cmd-label">What a conflict looks like in your file</div>
+          <pre><span class="comment"><<<<<<< HEAD  (your current branch)</span>
+<span class="str">background: black;</span>
+<span class="comment">=======</span>
+<span class="str">background: navy;</span>
+<span class="comment">>>>>>>> feature/dark-mode  (incoming branch)</span></pre>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-label">How to fix it</div>
+          <pre><span class="comment"># Step 1: Open the file in your editor</span>
+<span class="comment"># Step 2: Delete the conflict markers and keep what you want:</span>
+
+<span class="str">background: black;</span>   <span class="comment"># ← you decided on this</span>
+
+<span class="comment"># Step 3: Stage the resolved file</span>
+<span class="cmd">git add index.css</span>
+
+<span class="comment"># Step 4: Complete the merge</span>
+<span class="cmd">git commit <span class="flag">-m</span> <span class="str">"Resolve merge conflict in index.css"</span></span></pre>
+        </div>
+        <div class="note"><span>🛠️ Pro tip:</span> Use VS Code — it shows "Accept Current Change / Accept Incoming / Accept Both" buttons right in the editor to resolve conflicts with one click.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 7: GIT STASH -->
+  <div class="section-title">Part 7 — Git Stash (Temporary Saves)</div>
+
+  <div class="concept-box">
+    <h3>📦 What is git stash?</h3>
+    <p>You're in the middle of working on something but need to switch branches urgently. You can't commit yet because the code is half-done. <strong>Stash</strong> saves your work-in-progress to a temporary shelf, cleans your working directory, and lets you come back to it later.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num purple">15</div>
+        <div class="step-title">Stash, switch, and restore your work</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="cmd-block">
+          <pre><span class="comment"># Save work-in-progress to the stash</span>
+<span class="cmd">git stash</span>
+
+<span class="comment"># Now switch to another branch freely</span>
+<span class="cmd">git checkout main</span>
+
+<span class="comment"># ... do your urgent work, then come back ...</span>
+<span class="cmd">git checkout feature/my-thing</span>
+
+<span class="comment"># Restore stashed work back</span>
+<span class="cmd">git stash pop</span>
+<span class="comment"># "pop" restores AND removes from stash list</span>
+
+<span class="comment"># See what's in the stash</span>
+<span class="cmd">git stash list</span>
+<span class="comment"># → stash@{0}: WIP on feature/my-thing</span>
+
+<span class="comment"># Stash with a message (useful for multiple stashes)</span>
+<span class="cmd">git stash push <span class="flag">-m</span> <span class="str">"half-done login form"</span></span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 8: REBASE -->
+  <div class="section-title">Part 8 — Rebase vs Merge</div>
+
+  <div class="concept-box">
+    <h3>🔀 Merge vs Rebase — What's the difference?</h3>
+    <ul>
+      <li><strong>Merge</strong> = Combines two branches and creates a "merge commit". History shows both paths clearly.</li>
+      <li><strong>Rebase</strong> = Replays your commits ON TOP of another branch. History becomes a clean straight line.</li>
+    </ul>
+    <p style="margin-top: 8px;">Use <strong>merge</strong> for public/shared branches. Use <strong>rebase</strong> to keep your feature branch up to date with main (privately).</p>
+  </div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">16</div>
+        <div class="step-title">Rebase your branch on top of main</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Main has moved forward since you branched off. Rebase to catch up cleanly.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># You're on feature/login</span>
+<span class="comment"># Main has new commits. Get them first:</span>
+<span class="cmd">git checkout main</span>
+<span class="cmd">git pull</span>
+
+<span class="comment"># Go back to your branch and rebase on main</span>
+<span class="cmd">git checkout feature/login</span>
+<span class="cmd">git rebase main</span>
+<span class="comment"># → Your commits are replayed on top of latest main</span>
+<span class="comment"># → Clean, linear history</span></pre>
+        </div>
+        <div class="diagram" style="margin-top: 14px; font-size: 0.78rem; line-height: 1.9;">
+          <div><strong style="color:#7a7a90">MERGE:</strong>  <span class="node">A</span>─<span class="node">B</span>─<span class="node">C</span> (main) ──┐</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──▶ <span class="node accent">Merge commit</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="node">D</span>─<span class="node">E</span> (feature) ──────┘</div>
+          <div style="margin-top:10px"><strong style="color:#7a7a90">REBASE:</strong> <span class="node">A</span>─<span class="node">B</span>─<span class="node">C</span>─<span class="node green">D'</span>─<span class="node green">E'</span> &nbsp;← clean line!</div>
+        </div>
+        <div class="note"><span>⚠️ Rule:</span> Never rebase commits already pushed to a shared branch — it rewrites history and breaks teammates' repos.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 9: TAGS & RELEASES -->
+  <div class="section-title">Part 9 — Tags & Releases</div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">17</div>
+        <div class="step-title">Tag a version (v1.0, v2.0...)</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Tags mark specific commits as important milestones — like version releases. Used in every professional project.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Create a tag at current commit</span>
+<span class="cmd">git tag v1.0.0</span>
+
+<span class="comment"># Create an annotated tag (recommended — includes message)</span>
+<span class="cmd">git tag <span class="flag">-a</span> v1.0.0 <span class="flag">-m</span> <span class="str">"First stable release"</span></span>
+
+<span class="comment"># Push tags to GitHub (not pushed by default!)</span>
+<span class="cmd">git push origin v1.0.0</span>
+<span class="comment"># Or push ALL tags at once:</span>
+<span class="cmd">git push <span class="flag">--tags</span></span>
+
+<span class="comment"># See all tags</span>
+<span class="cmd">git tag</span></pre>
+        </div>
+        <div class="note"><span>📦 GitHub:</span> After pushing a tag, go to GitHub → Releases → "Create release from tag" to publish a proper release with notes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 10: GOOD COMMIT MESSAGES -->
+  <div class="section-title">Part 10 — Writing Good Commit Messages</div>
+
+  <div class="concept-box">
+    <h3>✍️ Conventional Commits (Industry Standard)</h3>
+    <p>Professional teams use a format called <strong>Conventional Commits</strong>. It makes history readable and enables auto-generating changelogs.</p>
+    <ul style="margin-top: 8px;">
+      <li><code>feat: add user login page</code> — New feature</li>
+      <li><code>fix: resolve navbar overflow bug</code> — Bug fix</li>
+      <li><code>docs: update README with setup steps</code> — Documentation</li>
+      <li><code>style: format with prettier</code> — Code style (no logic change)</li>
+      <li><code>refactor: simplify auth logic</code> — Refactoring</li>
+      <li><code>chore: upgrade dependencies</code> — Maintenance</li>
+      <li><code>test: add unit tests for cart</code> — Tests</li>
+    </ul>
+  </div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num purple">18</div>
+        <div class="step-title">Good vs Bad commit messages</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="cmd-block">
+          <div class="cmd-label">❌ Bad (tells you nothing)</div>
+          <pre><span class="comment">git commit -m "fix"</span>
+<span class="comment">git commit -m "asdfgh"</span>
+<span class="comment">git commit -m "changes"</span>
+<span class="comment">git commit -m "wip"</span></pre>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-label">✅ Good (clear, searchable)</div>
+          <pre><span class="cmd">git commit <span class="flag">-m</span> <span class="str">"feat: add dark mode toggle to navbar"</span></span>
+<span class="cmd">git commit <span class="flag">-m</span> <span class="str">"fix: prevent login loop when token expires"</span></span>
+<span class="cmd">git commit <span class="flag">-m</span> <span class="str">"refactor: extract auth logic into useAuth hook"</span></span></pre>
+        </div>
+        <div class="note"><span>💡 Rule:</span> A good commit message completes the sentence: <em>"If applied, this commit will..."</em></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 11: GITHUB ESSENTIALS -->
+  <div class="section-title">Part 11 — GitHub Features Every Dev Should Use</div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">19</div>
+        <div class="step-title">Fork & Clone an open-source repo</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Fork = make your own copy of someone else's repo on GitHub. Clone = download it locally.</p>
+        <div class="cmd-block">
+          <pre>1. On GitHub, find any repo (e.g. <span class="str">facebook/react</span>)
+2. Click <span class="str">"Fork"</span> → creates <span class="str">yourname/react</span> in your account
+3. Clone YOUR fork locally:
+
+<span class="cmd">git clone https://github.com/yourname/react.git</span>
+<span class="cmd">cd react</span>
+
+<span class="comment"># Keep your fork synced with the original:</span>
+<span class="cmd">git remote add upstream https://github.com/facebook/react.git</span>
+<span class="cmd">git fetch upstream</span>
+<span class="cmd">git merge upstream/main</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">20</div>
+        <div class="step-title">SSH Keys — No more password prompts</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Set up SSH once and never type a password again when pushing to GitHub.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Generate an SSH key</span>
+<span class="cmd">ssh-keygen <span class="flag">-t</span> ed25519 <span class="flag">-C</span> <span class="str">"you@example.com"</span></span>
+<span class="comment"># Press Enter for all prompts (defaults are fine)</span>
+
+<span class="comment"># Copy your PUBLIC key</span>
+<span class="cmd">cat ~/.ssh/id_ed25519.pub</span>
+<span class="comment"># → Copy the output</span>
+
+<span class="comment"># Add to GitHub:
+# Settings → SSH and GPG keys → New SSH key → Paste</span>
+
+<span class="comment"># Test it</span>
+<span class="cmd">ssh -T git@github.com</span>
+<span class="comment"># → Hi yourname! You've successfully authenticated.</span>
+
+<span class="comment"># Now use SSH URLs instead of HTTPS:</span>
+<span class="cmd">git remote set-url origin git@github.com:yourname/my-project.git</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num orange">21</div>
+        <div class="step-title">GitHub Actions — Auto-run tasks on push</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">GitHub Actions let you automatically run tests, build your app, or deploy — every time you push. This is CI/CD (Continuous Integration / Deployment).</p>
+        <div class="cmd-block">
+          <div class="cmd-label">Create file: .github/workflows/ci.yml</div>
+          <pre><span class="str">name:</span> Run Tests on Push
+
+<span class="str">on:</span>
+  <span class="str">push:</span>
+    <span class="str">branches:</span> [main]
+
+<span class="str">jobs:</span>
+  <span class="str">test:</span>
+    <span class="str">runs-on:</span> ubuntu-latest
+    <span class="str">steps:</span>
+      - <span class="str">uses:</span> actions/checkout@v3
+      - <span class="str">uses:</span> actions/setup-node@v3
+        <span class="str">with:</span>
+          <span class="str">node-version:</span> <span class="flag">18</span>
+      - <span class="str">run:</span> npm install
+      - <span class="str">run:</span> npm test</pre>
+        </div>
+        <div class="note"><span>🚀 Result:</span> Every push to main automatically runs your tests. You see a green ✅ or red ❌ next to each commit on GitHub.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 12: PRO TIPS -->
+  <div class="section-title">Part 12 — Pro Tips & Power Commands</div>
+
+  <div class="steps">
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">22</div>
+        <div class="step-title">Power commands you'll use constantly</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <div class="cmd-block">
+          <pre><span class="comment"># See exactly WHAT changed in files</span>
+<span class="cmd">git diff</span>
+
+<span class="comment"># Beautiful one-line log with graph</span>
+<span class="cmd">git log <span class="flag">--oneline --graph --all</span></span>
+
+<span class="comment"># Who wrote which line? (blame)</span>
+<span class="cmd">git blame index.js</span>
+
+<span class="comment"># Search all commits for a keyword</span>
+<span class="cmd">git log <span class="flag">--grep=</span><span class="str">"login"</span></span>
+
+<span class="comment"># Pick ONE commit from another branch (cherry-pick)</span>
+<span class="cmd">git cherry-pick a3f92bc</span>
+
+<span class="comment"># See a file as it looked in an old commit</span>
+<span class="cmd">git show a3f92bc:index.js</span>
+
+<span class="comment"># Quickly see remote URL</span>
+<span class="cmd">git remote <span class="flag">-v</span></span>
+
+<span class="comment"># Pull with rebase (cleaner than merge pull)</span>
+<span class="cmd">git pull <span class="flag">--rebase</span></span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" onclick="toggle(this)">
+      <div class="step-header">
+        <div class="step-num green">23</div>
+        <div class="step-title">Git aliases — type less, do more</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step-body">
+        <p class="desc">Create shortcuts for long commands in your global config.</p>
+        <div class="cmd-block">
+          <pre><span class="comment"># Set up aliases</span>
+<span class="cmd">git config <span class="flag">--global</span> alias.s <span class="str">"status"</span></span>
+<span class="cmd">git config <span class="flag">--global</span> alias.lg <span class="str">"log --oneline --graph --all"</span></span>
+<span class="cmd">git config <span class="flag">--global</span> alias.undo <span class="str">"reset --soft HEAD~1"</span></span>
+<span class="cmd">git config <span class="flag">--global</span> alias.last <span class="str">"log -1 HEAD"</span></span>
+
+<span class="comment"># Now use them:</span>
+<span class="cmd">git s</span>        <span class="comment"># instead of git status</span>
+<span class="cmd">git lg</span>       <span class="comment"># instead of git log --oneline --graph --all</span>
+<span class="cmd">git undo</span>     <span class="comment"># instead of git reset --soft HEAD~1</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOLDEN RULES -->
+  <div class="section-title">Golden Rules Every Developer Must Follow</div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 30px;">
+    <div style="background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 16px 18px;">
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">🔒</div>
+      <div style="font-weight: 700; margin-bottom: 4px;">Never commit secrets</div>
+      <div style="font-size: 0.85rem; color: var(--muted);">API keys, passwords, .env files — use .gitignore. If leaked, rotate the key immediately.</div>
+    </div>
+    <div style="background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 12px; padding: 16px 18px;">
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">🌿</div>
+      <div style="font-weight: 700; margin-bottom: 4px;">Always work in branches</div>
+      <div style="font-size: 0.85rem; color: var(--muted);">Never code directly on main. One branch per feature/fix. It keeps history clean and safe.</div>
+    </div>
+    <div style="background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent3); border-radius: 12px; padding: 16px 18px;">
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">📝</div>
+      <div style="font-weight: 700; margin-bottom: 4px;">Commit often, push daily</div>
+      <div style="font-size: 0.85rem; color: var(--muted);">Small, focused commits. Don't batch a week of work into one commit — you can't undo just part of it.</div>
+    </div>
+    <div style="background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 16px 18px;">
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">⬇️</div>
+      <div style="font-weight: 700; margin-bottom: 4px;">Pull before you push</div>
+      <div style="font-size: 0.85rem; color: var(--muted);">Always <code>git pull</code> before starting work. Prevents conflicts and keeps you up to date with teammates.</div>
+    </div>
+    <div style="background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 12px; padding: 16px 18px;">
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">👀</div>
+      <div style="font-weight: 700; margin-bottom: 4px;">Review before committing</div>
+      <div style="font-size: 0.85rem; color: var(--muted);">Run <code>git diff</code> and <code>git status</code> before every commit. Know exactly what you're saving.</div>
+    </div>
+    <div style="background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent3); border-radius: 12px; padding: 16px 18px;">
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">🚫</div>
+      <div style="font-weight: 700; margin-bottom: 4px;">Don't force push to shared branches</div>
+      <div style="font-size: 0.85rem; color: var(--muted);"><code>git push --force</code> on main can destroy teammates' work. Only force push your own private branches.</div>
+    </div>
+  </div>
+
+  <!-- DAILY WORKFLOW -->
+  <div class="section-title">Complete Command Reference</div>
+
+  <div style="background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;">
+    <table>
+      <thead>
+        <tr><th>Command</th><th>What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>git status</td><td>See which files changed / are staged</td></tr>
+        <tr><td>git add .</td><td>Stage all changed files for commit</td></tr>
+        <tr><td>git add &lt;file&gt;</td><td>Stage a specific file only</td></tr>
+        <tr><td>git commit -m "msg"</td><td>Save a snapshot with a description</td></tr>
+        <tr><td>git push</td><td>Upload commits to GitHub</td></tr>
+        <tr><td>git pull</td><td>Download latest changes from GitHub</td></tr>
+        <tr><td>git pull --rebase</td><td>Pull and replay your commits on top (cleaner)</td></tr>
+        <tr><td>git log --oneline</td><td>See commit history (short view)</td></tr>
+        <tr><td>git log --oneline --graph --all</td><td>Visual branch graph in terminal</td></tr>
+        <tr><td>git diff</td><td>See exact line changes not yet staged</td></tr>
+        <tr><td>git checkout -b name</td><td>Create & switch to a new branch</td></tr>
+        <tr><td>git checkout main</td><td>Switch to main branch</td></tr>
+        <tr><td>git branch -d name</td><td>Delete a branch locally (safe)</td></tr>
+        <tr><td>git merge branchname</td><td>Merge a branch into current branch</td></tr>
+        <tr><td>git rebase main</td><td>Replay your commits on top of main</td></tr>
+        <tr><td>git stash</td><td>Temporarily save work-in-progress</td></tr>
+        <tr><td>git stash pop</td><td>Restore the most recent stash</td></tr>
+        <tr><td>git restore .</td><td>Discard all uncommitted changes</td></tr>
+        <tr><td>git reset --soft HEAD~1</td><td>Undo last commit, keep code changes</td></tr>
+        <tr><td>git revert &lt;hash&gt;</td><td>Safely undo a pushed commit</td></tr>
+        <tr><td>git tag -a v1.0.0 -m "msg"</td><td>Tag a version/release</td></tr>
+        <tr><td>git push --tags</td><td>Push all tags to GitHub</td></tr>
+        <tr><td>git cherry-pick &lt;hash&gt;</td><td>Apply a single commit from another branch</td></tr>
+        <tr><td>git blame &lt;file&gt;</td><td>See who wrote each line</td></tr>
+        <tr><td>git clone &lt;url&gt;</td><td>Download an existing repo to your computer</td></tr>
+        <tr><td>git remote -v</td><td>Show remote repo URLs</td></tr>
+        <tr><td>git rm --cached &lt;file&gt;</td><td>Stop tracking a file (keep it locally)</td></tr>
+        <tr><td>git commit --amend</td><td>Edit the last commit message</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>Git & GitHub Complete Guide · v2.0 · Click any step to expand · Happy coding 🚀</footer>
+
+
+<script>
+function toggle(el) {
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
